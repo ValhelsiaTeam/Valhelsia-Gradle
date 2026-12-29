@@ -12,8 +12,14 @@ java {
 
 repositories {
     gradlePluginPortal()
-    maven("https://maven.neoforged.net/releases")
-    maven("https://maven.fabricmc.net/")
+    maven {
+        name = "Fabric"
+        url = uri("https://maven.fabricmc.net")
+    }
+    maven {
+        name = "NeoForged"
+        url = uri("https://maven.neoforged.net/releases")
+    }
     mavenCentral()
 }
 

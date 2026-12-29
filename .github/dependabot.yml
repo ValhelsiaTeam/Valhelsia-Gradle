@@ -1,7 +1,19 @@
 version: 2
+
+registries:
+  fabric-maven:
+    type: maven-repository
+    url: https://maven.fabricmc.net
+  neoforge-maven:
+    type: maven-repository
+    url: https://maven.neoforged.net/releases
+
 updates:
   - package-ecosystem: "gradle"
     directory: "/"
+    registries:
+      - fabric-maven
+      - neoforge-maven
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
