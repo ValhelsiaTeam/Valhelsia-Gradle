@@ -64,9 +64,9 @@ class ModProperties(private val project: Project) {
     )
 
     fun commonAccessTransformer(): File? =
-        project.project(":common")
-            .file("src/main/resources/META-INF/accesstransformer.cfg")
-            .takeIf(File::exists)
+        project.findProject(":common")
+            ?.file("src/main/resources/META-INF/accesstransformer.cfg")
+            ?.takeIf(File::exists)
 
     private fun required(name: String): String =
         optional(name) ?: error("Missing required Gradle property '$name' in ${project.rootProject.name}")

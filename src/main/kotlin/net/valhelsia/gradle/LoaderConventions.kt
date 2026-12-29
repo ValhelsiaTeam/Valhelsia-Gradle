@@ -15,7 +15,7 @@ internal enum class ModLoader(val id: String, val displayName: String) {
 
 /**
  * Shared setup for loader subprojects (`fabric` and `neoforge`):
- * - Consumes `:common`'s Java sources and resources into `compileJava`, `processResources`, and `sourcesJar`
+ * - Consumes `:common`'s Java sources and resources into `compileJava`, `processResources`, and `sourcesJar` (when `:common` exists)
  * - Wires optional `valhelsia_core` and JEI dependencies
  * - Expands mod metadata files (`fabric.mod.json` / `META-INF/neoforge.mods.toml`)
  * - Configures CurseForge and Modrinth publishing
@@ -28,26 +28,52 @@ internal fun Project.configureLoaderProject(
     loaderResourceProperties: () -> Map<String, Any>,
 ) {
     val props = modProperties
+    val hasCommon = findProject(":common") != null
     val allExcludes = excludedCommonResources + ".cache/**"
-
-    val commonJava = configurations.create("commonJava") {
-        isCanBeResolved = true
-        isCanBeConsumed = false
-    }
-    val commonResources = configurations.create("commonResources") {
-        isCanBeResolved = true
-        isCanBeConsumed = false
-    }
 
     if (props.jeiVersion != null) {
         repositories.addJeiRepositories(this)
     }
 
-    dependencies {
-        add("compileOnly", project(":common"))
-        add("commonJava", project(path = ":common", configuration = "commonJava"))
-        add("commonResources", project(path = ":common", configuration = "commonResources"))
+    if (hasCommon) {
+        val commonJava = configurations.create("commonJava") {
+            isCanBeResolved = true
+            isCanBeConsumed = false
+        }
+        val commonResources = configurations.create("commonResources") {
+            isCanBeResolved = true
+            isCanBeConsumed = false
+        }
 
+        dependencies {
+            add("compileOnly", project(":common"))
+            add("commonJava", project(path = ":common", configuration = "commonJava"))
+            add("commonResources", project(path = ":common", configuration = "commonResources"))
+        }
+
+        tasks.named<JavaCompile>("compileJava") {
+            dependsOn(commonJava)
+            source(commonJava)
+        }
+
+        tasks.named<ProcessResources>("processResources") {
+            dependsOn(commonResources)
+            from(commonResources) {
+                exclude(allExcludes)
+            }
+        }
+
+        tasks.named<Jar>("sourcesJar") {
+            dependsOn(commonJava)
+            from(commonJava)
+            dependsOn(commonResources)
+            from(commonResources) {
+                exclude(allExcludes)
+            }
+        }
+    }
+
+    dependencies {
         props.valhelsiaCoreVersion?.let { coreVersion ->
             add("implementation", "net.valhelsia:valhelsia_core-${loader.id}:$coreVersion")
         }
@@ -58,26 +84,11 @@ internal fun Project.configureLoaderProject(
         }
     }
 
-    tasks.named<JavaCompile>("compileJava") {
-        dependsOn(commonJava)
-        source(commonJava)
-    }
-
     tasks.named<ProcessResources>("processResources") {
-        dependsOn(commonResources)
-        from(commonResources) {
-            exclude(allExcludes)
-        }
         exclude(".cache/**")
     }
 
     tasks.named<Jar>("sourcesJar") {
-        dependsOn(commonJava)
-        from(commonJava)
-        dependsOn(commonResources)
-        from(commonResources) {
-            exclude(allExcludes)
-        }
         exclude(".cache/**")
     }
 

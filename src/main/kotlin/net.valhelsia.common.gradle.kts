@@ -1,4 +1,5 @@
 import net.valhelsia.gradle.SharedDependencies
+import net.valhelsia.gradle.addJeiRepositories
 import net.valhelsia.gradle.modProperties
 
 plugins {
@@ -19,6 +20,12 @@ neoForge {
     }
 }
 
+if (props.jeiVersion != null) {
+    repositories {
+        addJeiRepositories(project)
+    }
+}
+
 dependencies {
     compileOnly(SharedDependencies.ERROR_PRONE_ANNOTATIONS)
     compileOnly(SharedDependencies.MIXIN)
@@ -29,6 +36,10 @@ dependencies {
         val coreDep = "net.valhelsia:valhelsia_core-common:$coreVersion"
         implementation(coreDep)
         "accessTransformers"(coreDep)
+    }
+
+    props.jeiVersion?.let { jeiVersion ->
+        compileOnly("mezz.jei:jei-${props.minecraftVersion}-common-api:$jeiVersion")
     }
 }
 

@@ -13,10 +13,12 @@ val valhelsia = extensions.getByType<ValhelsiaExtension>()
 valhelsia.publishToMaven.convention(false)
 
 val props = modProperties
-val commonProject = project(":common")
+val commonProject = findProject(":common")
 val neoforgeProject = project(":neoforge")
 
-evaluationDependsOn(commonProject.path)
+if (commonProject != null) {
+    evaluationDependsOn(commonProject.path)
+}
 evaluationDependsOn(neoforgeProject.path)
 
 repositories {
@@ -39,7 +41,9 @@ neoForge {
     mods {
         register(props.id) {
             sourceSet(sourceSets.getByName("main"))
-            sourceSet(commonProject.extensions.getByType<SourceSetContainer>().getByName("main"))
+            if (commonProject != null) {
+                sourceSet(commonProject.extensions.getByType<SourceSetContainer>().getByName("main"))
+            }
             sourceSet(neoforgeProject.extensions.getByType<SourceSetContainer>().getByName("main"))
         }
     }
@@ -48,13 +52,16 @@ neoForge {
         register("data") {
             clientData()
 
-            programArguments.addAll(
-                "--mod", props.id,
-                "--all",
-                "--output", commonProject.file("src/generated/resources/").absolutePath,
-                "--existing", commonProject.file("src/main/resources/").absolutePath,
-                "--existing", neoforgeProject.file("src/main/resources/").absolutePath,
-            )
+            val outputProject = commonProject ?: neoforgeProject
+            val args = buildList {
+                addAll(listOf("--mod", props.id, "--all"))
+                addAll(listOf("--output", outputProject.file("src/generated/resources/").absolutePath))
+                if (commonProject != null) {
+                    addAll(listOf("--existing", commonProject.file("src/main/resources/").absolutePath))
+                }
+                addAll(listOf("--existing", neoforgeProject.file("src/main/resources/").absolutePath))
+            }
+            programArguments.addAll(args)
         }
 
         configureEach {
@@ -65,7 +72,9 @@ neoForge {
 }
 
 dependencies {
-    compileOnly(commonProject)
+    if (commonProject != null) {
+        compileOnly(commonProject)
+    }
     compileOnly(neoforgeProject)
 
     props.valhelsiaCoreVersion?.let { coreVersion ->

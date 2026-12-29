@@ -37,7 +37,10 @@ configureLoaderProject(
     loader = ModLoader.FABRIC,
     valhelsia = valhelsia,
     metadataFile = "fabric.mod.json",
-    excludedCommonResources = listOf("META-INF/accesstransformer.cfg"),
+    excludedCommonResources = listOf(
+        "META-INF/accesstransformer.cfg",
+        "data/${props.id}/neoforge/**",
+    ),
 ) {
     buildMap {
         put("version", props.version)
