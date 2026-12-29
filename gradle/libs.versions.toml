@@ -1,7 +1,7 @@
 [versions]
 moddev = "2.0.150"
 fabric-loom = "1.19-SNAPSHOT"
-kotlin = "2.3.0"
+kotlin = "2.5.0"
 mod-publish = "2.2.1"
 
 [libraries]
