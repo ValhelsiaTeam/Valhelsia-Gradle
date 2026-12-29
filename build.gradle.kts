@@ -3,11 +3,6 @@ plugins {
     `maven-publish`
 }
 
-val moddevVersion = "2.0.150"
-val fabricLoomVersion = "1.19-SNAPSHOT"
-val kotlinVersion = "2.3.0"
-val modPublishVersion = "2.2.1"
-
 group = "net.valhelsia"
 version = providers.gradleProperty("plugin_version").getOrElse("1.0.0")
 
@@ -23,10 +18,10 @@ repositories {
 }
 
 dependencies {
-    implementation(pluginMarker("net.neoforged.moddev", moddevVersion))
-    implementation(pluginMarker("net.fabricmc.fabric-loom", fabricLoomVersion))
-    implementation(pluginMarker("org.jetbrains.kotlin.jvm", kotlinVersion))
-    implementation(pluginMarker("me.modmuss50.mod-publish-plugin", modPublishVersion))
+    implementation(libs.moddev.plugin)
+    implementation(libs.fabric.loom.plugin)
+    implementation(libs.kotlin.gradle.plugin)
+    implementation(libs.mod.publish.plugin)
 
     testImplementation(kotlin("test"))
 }
@@ -51,5 +46,3 @@ publishing {
         }
     }
 }
-
-fun pluginMarker(id: String, version: String): String = "$id:$id.gradle.plugin:$version"
