@@ -34,16 +34,19 @@ abstract class ModPublishingExtension {
     abstract val modrinthOptional: ListProperty<String>
     abstract val modrinthIncompatible: ListProperty<String>
 
+    @JvmOverloads
     fun requires(curseforgeSlug: String, modrinthSlug: String = curseforgeSlug) {
         curseforgeRequired.add(curseforgeSlug)
         modrinthRequired.add(modrinthSlug)
     }
 
+    @JvmOverloads
     fun optional(curseforgeSlug: String, modrinthSlug: String = curseforgeSlug) {
         curseforgeOptional.add(curseforgeSlug)
         modrinthOptional.add(modrinthSlug)
     }
 
+    @JvmOverloads
     fun incompatible(curseforgeSlug: String, modrinthSlug: String = curseforgeSlug) {
         curseforgeIncompatible.add(curseforgeSlug)
         modrinthIncompatible.add(modrinthSlug)
